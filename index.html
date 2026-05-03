@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Los 21 de Agus</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Helvetica+Neue:wght@300;400;500;700&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background-color: #000;
+            color: #fff;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .anton {
+            font-family: 'Anton', sans-serif;
+            text-transform: uppercase;
+        }
+
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.8s ease-in-out;
+            z-index: 10;
+            background-color: #000;
+        }
+
+        .screen.active {
+            display: block;
+            opacity: 1;
+        }
+
+        /* --- PANTALLA FINAL: SUTIL Y LIMPIA --- */
+        .clean-btn {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            padding: 12px 24px;
+            background: transparent;
+            border: 1px solid;
+            border-radius: 40px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-block;
+        }
+
+        .clean-btn:hover {
+            background: currentColor;
+            color: #000 !important;
+        }
+
+        .clean-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid #333;
+            padding: 12px 0;
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 300;
+            font-family: 'Helvetica Neue', sans-serif;
+            outline: none;
+            transition: border-color 0.3s;
+            border-radius: 0;
+            -webkit-appearance: none;
+        }
+
+        .clean-input:focus {
+            border-bottom-color: #fff;
+        }
+
+        .clean-input::placeholder {
+            color: #666;
+            font-weight: 300;
+        }
+
+        .clean-input option {
+            background: #000;
+            color: #fff;
+        }
+
+        .logo-bottom {
+            position: absolute;
+            bottom: 40px;
+            width: 280px;
+            max-width: 80vw;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .play-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 20;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 20px 40px;
+            border-radius: 40px;
+            border: 1px solid #fff;
+            font-size: 1.2rem;
+            font-weight: 300;
+            font-size: 1.7rem;
+            text-transform: uppercase;
+            text-align: center;
+            line-height: 1.1;
+            letter-spacing: 2px;
+            color: #fff;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        /* Animación divertida para el logo sobre el video */
+        @keyframes fun-logo-anim {
+            0% {
+                transform: translate(-50%, -50%) scale(1) rotate(0deg);
+            }
+
+            25% {
+                transform: translate(-50%, -50%) scale(1.1) rotate(5deg);
+            }
+
+            50% {
+                transform: translate(-50%, -50%) scale(1) rotate(0deg);
+            }
+
+            75% {
+                transform: translate(-50%, -50%) scale(1.1) rotate(-5deg);
+            }
+
+            100% {
+                transform: translate(-50%, -50%) scale(1) rotate(0deg);
+            }
+        }
+
+        .fun-logo {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60vw;
+            max-width: 250px;
+            z-index: 15;
+            pointer-events: none;
+            animation: fun-logo-anim 3s infinite ease-in-out;
+        }
+
+        /* --- DASHBOARD ADMIN (Oculto) --- */
+        #scr-admin {
+            background-color: #000;
+            color: #fff;
+            padding: 50px 20px;
+            overflow-y: auto;
+        }
+
+        #scr-admin .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        #scr-admin h1 {
+            font-size: 1.2rem;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        #scr-admin .subtitle {
+            color: #666;
+            font-weight: 300;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 50px;
+        }
+
+        #scr-admin .stats-container {
+            display: flex;
+            gap: 40px;
+            margin-bottom: 50px;
+            border-top: 1px solid #222;
+            border-bottom: 1px solid #222;
+            padding: 30px 0;
+        }
+
+        #scr-admin .stat-box {
+            flex: 1;
+            text-align: left;
+            border: none;
+            padding: 0;
+        }
+
+        #scr-admin .stat-box h2 {
+            font-size: 3rem;
+            font-weight: 300;
+            margin-bottom: 0;
+            line-height: 1;
+        }
+
+        #scr-admin .stat-box.yes h2 {
+            color: #fff;
+        }
+
+        #scr-admin .stat-box.no h2 {
+            color: #555;
+        }
+
+        #scr-admin .stat-box p {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #888;
+            margin-top: 10px;
+        }
+
+        #scr-admin .header-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        #scr-admin .table-title {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #fff;
+            font-weight: 500;
+        }
+
+        #scr-admin .btn-text {
+            background: none;
+            border: none;
+            color: #666;
+            font-family: 'Helvetica Neue', sans-serif;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: color 0.3s;
+            padding: 0;
+        }
+
+        #scr-admin .btn-text:hover {
+            color: #fff;
+        }
+
+        #scr-admin .btn-text.danger:hover {
+            color: #FF1D21;
+        }
+
+        #guests-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        #guests-table th,
+        #guests-table td {
+            padding: 20px 0;
+            text-align: left;
+            border-bottom: 1px solid #111;
+        }
+
+        #guests-table th {
+            color: #555;
+            font-weight: 300;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.75rem;
+            padding-bottom: 10px;
+        }
+
+        #guests-table td {
+            font-weight: 300;
+            font-size: 1rem;
+            color: #ddd;
+        }
+
+        #scr-admin .status-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+
+        #scr-admin .status-dot.si {
+            background-color: #a6ec6b;
+        }
+
+        #scr-admin .status-dot.no {
+            background-color: #FF1D21;
+        }
+
+        #scr-admin .btn-delete {
+            background: none;
+            color: #444;
+            border: none;
+            cursor: pointer;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: color 0.3s;
+            padding: 0;
+        }
+
+        #scr-admin .btn-delete:hover {
+            color: #FF1D21;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- PANTALLA VIDEO -->
+    <div class="screen active" id="scr4" style="background: #000; position: relative;">
+        <video id="main-video" src="ASSETS /0502.mov" playsinline autoplay preload="auto"
+            style="width: 100%; height: 100%; object-fit: cover;"></video>
+
+        <!-- Logo con efecto divertido -->
+        <img src="ASSETS /LOGO 2.png" alt="Agus 21" class="fun-logo">
+    </div>
+
+    <!-- PANTALLA INFO FINAL -->
+    <div class="screen" id="scr6" style="background-color: #000; color: #fff; overflow-y: auto; padding: 60px 20px;">
+        <div
+            style="width: 100%; max-width: 400px; margin: 0 auto; display: flex; flex-direction: column; gap: 45px; text-align: center; position: relative; min-height: 80vh; padding-bottom: 120px;">
+
+            <!-- Header -->
+            <div>
+                <img src="ASSETS /LOGO 2.png" alt="Agus Fest"
+                    style="width: 220px; max-width: 60vw; margin: 0 auto; display: block;">
+            </div>
+
+            <!-- Coordenadas -->
+            <div style="display: flex; flex-direction: column; gap: 35px;">
+                <div>
+                    <p style="font-size: 1.2rem; font-weight: 400; color: #fff; letter-spacing: 1px;">16 DE MAYO, 2026
+                    </p>
+                    <p
+                        style="font-size: 1.1rem; font-weight: 300; color: #aaa; letter-spacing: 1px; margin-top: 5px; margin-bottom: 15px;">
+                        17:45 HS</p>
+                    <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Agus+Fest&dates=20260516T204500Z/20260517T050000Z&details=Festejo+de+los+21+de+Agus&location=La+Susana,+San+Pedro"
+                        target="_blank" class="clean-btn" style="color: #D86197; border-color: #D86197;">Agendar</a>
+                </div>
+
+                <div>
+                    <p style="font-size: 1.2rem; font-weight: 400; color: #fff; letter-spacing: 1px;">LA SUSANA</p>
+                    <p
+                        style="font-size: 1.1rem; font-weight: 300; color: #aaa; letter-spacing: 1px; margin-top: 5px; margin-bottom: 15px;">
+                        SAN PEDRO</p>
+                    <a href="https://maps.google.com/?q=La+Susana,+San+Pedro" target="_blank" class="clean-btn"
+                        style="color: #4492E5; border-color: #4492E5;">Ubicación</a>
+                </div>
+            </div>
+
+            <!-- Música -->
+            <div>
+                <p style="font-size: 1rem; font-weight: 300; color: #888; margin-bottom: 15px; line-height: 1.4;">Agregá
+                    las canciones que<br>no pueden faltar en la noche.</p>
+                <a href="https://open.spotify.com/playlist/705sAZkrH1CsPj8zY1s5DN?si=89e84045ef96468d&pt=4710f7d1ef75d7c9b013843ce13b7819"
+                    target="_blank" class="clean-btn" style="color: #FF1D21; border-color: #FF1D21;">Playlist</a>
+            </div>
+
+            <div style="width: 100%; height: 1px; background: #222;"></div>
+
+            <!-- RSVP -->
+            <div>
+                <h3 style="font-size: 1.1rem; font-weight: 300; letter-spacing: 2px; margin-bottom: 25px; color: #fff;">
+                    CONFIRMAR ASISTENCIA</h3>
+                <form id="rsvp-form" style="display: flex; flex-direction: column; gap: 15px;">
+                    <input type="text" id="nombre" name="nombre" required placeholder="Nombre y Apellido"
+                        class="clean-input">
+                    <select id="asistencia" name="asistencia" required class="clean-input">
+                        <option value="" disabled selected>¿Venís?</option>
+                        <option value="si">Sí, obvio </option>
+                        <option value="no">No :/ </option>
+                    </select>
+                    <button type="submit" class="clean-btn"
+                        style="color: #000; background: #fff; border-color: #fff; margin-top: 15px; font-weight: 500;">Enviar
+                        Confirmación</button>
+                </form>
+                <div id="form-msg" style="margin-top: 15px; font-weight: 300; display: none; color: #a6ec6b;"></div>
+            </div>
+
+            <!-- Acá sí dejamos el logo de 280px para mantenerlo grande. Si tocás el logo vas al Dashboard secreto -->
+            <a href="?admin=true">
+                <img src="ASSETS /LOGO.png" alt="Logo" class="logo-bottom" style="bottom: 0;">
+            </a>
+
+        </div>
+    </div>
+
+    <!-- PANTALLA DASHBOARD (Oculta por defecto) -->
+    <div class="screen" id="scr-admin">
+        <div class="container">
+            <h1>Dashboard RSVP</h1>
+            <p class="subtitle">Los 21 de Agus</p>
+
+            <div class="stats-container">
+                <div class="stat-box yes">
+                    <h2 id="count-si">0</h2>
+                    <p>Confirmados</p>
+                </div>
+                <div class="stat-box no">
+                    <h2 id="count-no">0</h2>
+                    <p>No Asisten</p>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <div class="table-title">Lista de Invitados</div>
+                <div>
+                    <button class="btn-text" onclick="loadData()" style="margin-right: 15px;">Actualizar</button>
+                    <button class="btn-text danger" onclick="clearData()">Borrar Todos</button>
+                </div>
+            </div>
+
+            <table id="guests-table">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th style="width: 100px;">Estado</th>
+                        <th style="width: 80px; text-align: right;">Acción</th>
+                    </tr>
+                </thead>
+                <tbody id="guests-body">
+                    <!-- Se llena con JS -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const scr1 = document.getElementById('scr1');
+        const scr2 = document.getElementById('scr2');
+        const scr4 = document.getElementById('scr4');
+        const scr6 = document.getElementById('scr6');
+        const video = document.getElementById('main-video');
+
+        function fadeTo(hideEl, showEl) {
+            hideEl.style.opacity = '0';
+            setTimeout(() => {
+                hideEl.classList.remove('active');
+                hideEl.style.display = 'none';
+
+                showEl.style.display = 'block';
+                void showEl.offsetWidth; // force reflow
+                showEl.classList.add('active');
+                showEl.style.opacity = '1';
+            }, 800);
+        }
+
+        // Intentamos forzar el play por código en caso de que el atributo HTML no alcance
+        document.addEventListener('DOMContentLoaded', () => {
+            video.volume = 1;
+            const playPromise = video.play();
+            if (playPromise !== undefined) {
+                playPromise.catch(e => console.log("El navegador bloqueó el autoplay con sonido:", e));
+            }
+        });
+
+        // Click como plan B por si el navegador lo bloqueó
+        scr4.addEventListener('click', () => {
+            video.volume = 1;
+            video.play().catch(e => console.log(e));
+        });
+
+        // Video -> Info Final
+        video.onended = () => {
+            fadeTo(scr4, scr6);
+        };
+
+        video.onerror = () => {
+            setTimeout(() => fadeTo(scr4, scr6), 2000);
+        };
+
+        // RSVP
+        document.getElementById('rsvp-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const msgEl = document.getElementById('form-msg');
+            const btnSubmit = this.querySelector('button[type="submit"]');
+
+            btnSubmit.textContent = 'Enviando...';
+            btnSubmit.style.opacity = '0.7';
+
+            setTimeout(() => {
+                // Guardar en LocalStorage para que admin.html pueda leerlo
+                const dataStr = localStorage.getItem('agus_rsvps');
+                let guests = dataStr ? JSON.parse(dataStr) : [];
+
+                guests.push({
+                    nombre: document.getElementById('nombre').value,
+                    asistencia: document.getElementById('asistencia').value
+                });
+
+                localStorage.setItem('agus_rsvps', JSON.stringify(guests));
+
+                msgEl.style.display = 'block';
+                msgEl.textContent = '¡Confirmado! Muchas gracias.';
+                btnSubmit.style.display = 'none';
+
+                const inputs = this.querySelectorAll('input, select');
+                inputs.forEach(input => input.disabled = true);
+            }, 1200);
+        });
+
+        // --- LÓGICA DEL DASHBOARD ---
+        function loadData() {
+            const dataStr = localStorage.getItem('agus_rsvps');
+            let guests = [];
+            if (dataStr) guests = JSON.parse(dataStr);
+
+            const tbody = document.getElementById('guests-body');
+            tbody.innerHTML = '';
+
+            let si = 0; let no = 0;
+
+            guests.forEach((guest, index) => {
+                if (guest.asistencia === 'si') si++; else no++;
+
+                const tr = document.createElement('tr');
+
+                const tdNombre = document.createElement('td');
+                tdNombre.textContent = guest.nombre;
+
+                const tdAsistencia = document.createElement('td');
+                tdAsistencia.innerHTML = `<span class="status-dot ${guest.asistencia === 'si' ? 'si' : 'no'}"></span>` + (guest.asistencia === 'si' ? 'Sí' : 'No');
+
+                const tdAccion = document.createElement('td');
+                tdAccion.style.textAlign = 'right';
+                const btnDelete = document.createElement('button');
+                btnDelete.className = 'btn-delete';
+                btnDelete.textContent = 'Quitar';
+                btnDelete.onclick = () => deleteGuest(index);
+                tdAccion.appendChild(btnDelete);
+
+                tr.appendChild(tdNombre); tr.appendChild(tdAsistencia); tr.appendChild(tdAccion);
+                tbody.appendChild(tr);
+            });
+
+            if (guests.length === 0) {
+                const tr = document.createElement('tr'); const td = document.createElement('td');
+                td.colSpan = 3; td.textContent = "Todavía no hay confirmaciones."; td.style.textAlign = 'center'; td.style.color = '#666';
+                tr.appendChild(td); tbody.appendChild(tr);
+            }
+
+            document.getElementById('count-si').innerText = si;
+            document.getElementById('count-no').innerText = no;
+        }
+
+        function deleteGuest(index) {
+            if (confirm('¿Seguro que querés eliminar a este invitado?')) {
+                const dataStr = localStorage.getItem('agus_rsvps');
+                if (dataStr) {
+                    let guests = JSON.parse(dataStr);
+                    guests.splice(index, 1);
+                    localStorage.setItem('agus_rsvps', JSON.stringify(guests));
+                    loadData();
+                }
+            }
+        }
+
+        function clearData() {
+            if (confirm('ATENCIÓN: Esto borrará absolutamente TODOS los invitados. ¿Estás segura?')) {
+                localStorage.removeItem('agus_rsvps');
+                loadData();
+            }
+        }
+
+        // --- INICIALIZADOR DE RUTAS MÁGICO ---
+        // Si alguien agrega ?admin=true a la URL, mostramos el dashboard en vez de la invitación.
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('admin') === 'true') {
+            document.querySelectorAll('.screen').forEach(s => {
+                s.classList.remove('active');
+                s.style.display = 'none';
+            });
+            const adminScreen = document.getElementById('scr-admin');
+            adminScreen.classList.add('active');
+            adminScreen.style.display = 'block';
+            loadData();
+        }
+
+    </script>
+</body>
+
+</html>
